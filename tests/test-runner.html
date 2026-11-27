@@ -185,6 +185,45 @@
         );
       });
 
+      test('Edge cases: empty, whitespace, null, and undefined inputs are handled safely', () => {
+        ['', '   ', null, undefined].forEach((val) => {
+          const det = Detector.detect(val);
+          assertEq(det, { matches: [], rejectedCards: [] });
+          const red = Redactor.redact(val, { mode: 'full' });
+          assertEq(red.output, typeof val === 'string' ? val : '');
+          assertEq(red.counts.TOTAL, 0);
+        });
+      });
+
+      test('Selective detector toggles skip disabled PII categories', () => {
+        const text = 'Email john@acme.com, PAN ABCDE1234F, Card 4532-0151-1283-0366';
+        const res = Redactor.redact(text, {
+          mode: 'full',
+          enabledTypes: { EMAIL: false, PAN: true, CREDIT_CARD: false }
+        });
+        assertEq(res.matches.length, 1);
+        assertEq(res.matches[0].type, 'PAN');
+        assertTrue(res.output.includes('john@acme.com'));
+        assertTrue(res.output.includes('[REDACTED_PAN]'));
+      });
+
+      test('Partial Mask edge cases: unformatted card, compact +91 phone, short email, and ::1 IPv6', () => {
+        const res = Redactor.redact('a@b.co | 4532015112830366 | +919876543210 | ::1', { mode: 'partial' });
+        assertEq(res.output, 'a***@b.co | XXXX-XXXX-XXXX-0366 | +91XXXXXX3210 | ::XXXX');
+      });
+
+      test('Adjacent non-overlapping entities reconstruct accurately without corruption', () => {
+        const res = Redactor.redact('a@b.co,9876543210,ABCDE1234F', { mode: 'pseudonym' });
+        assertEq(res.output, 'EMAIL_01,PHONE_01,PAN_01');
+      });
+
+      test('IOHelpers edge cases: directory paths, extensionless names, and empty prompt logs', () => {
+        assertEq(IOHelpers.buildSanitizedFilename('C:\\fakepath\\Report 2026.CSV').filename, 'Report_2026_sanitized.csv');
+        assertEq(IOHelpers.buildSanitizedFilename('noextension').filename, 'sanitized_output.txt');
+        const emptyMd = IOHelpers.formatPromptLogMarkdown([], new Date('2026-11-27T05:00:00.000Z'));
+        assertTrue(emptyMd.includes('_No prompts recorded yet._'));
+      });
+
       test('File Upload Helper: accepts .txt/.csv and generates <name>_sanitized.<ext>', () => {
         assertEq(IOHelpers.isSupportedUploadFile('customers.csv'), true);
         assertEq(IOHelpers.isSupportedUploadFile('NOTES.TXT'), true);

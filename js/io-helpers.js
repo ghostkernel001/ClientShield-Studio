@@ -6,7 +6,8 @@
 (function (root) {
   'use strict';
 
-  const ALLOWED_EXTENSIONS = ['.txt', '.csv'];
+  const ALLOWED_EXTENSIONS = Object.freeze(['.txt', '.csv']);
+  const REVOKE_URL_DELAY_MS = 1000;
 
   /**
    * Parse filename into base name and lowercase extension.
@@ -141,17 +142,17 @@
     document.body.removeChild(link);
     setTimeout(() => {
       URL.revokeObjectURL(url);
-    }, 1000);
+    }, REVOKE_URL_DELAY_MS);
   }
 
-  const IOHelpers = {
+  const IOHelpers = Object.freeze({
     ALLOWED_EXTENSIONS,
     parseFilename,
     isSupportedUploadFile,
     buildSanitizedFilename,
     formatPromptLogMarkdown,
     triggerBlobDownload
-  };
+  });
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = IOHelpers;

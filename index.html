@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div class="app-shell" id="app-shell">
     <!-- Persistent Top Header -->
     <header class="app-header">
       <div class="brand-group">
@@ -63,8 +64,9 @@
     </header>
 
     <!-- ===================================================================
-         Landing Overview Section (Shown First)
+         Primary Landmark (Landing Overview + Studio Workspace)
          =================================================================== -->
+    <main id="main-content">
     <section id="landing-view" class="landing-view" aria-label="ClientShield Studio overview">
       <!-- Split Hero Card: Overview + Live Before/After Preview -->
       <div class="hero-card hero-split">
@@ -261,6 +263,7 @@
          ClientShield Studio Workspace (Hidden Until User Starts)
          =================================================================== -->
     <div id="studio-view" class="studio-view hidden">
+      <h1 class="sr-only">ClientShield Studio Redaction Workspace</h1>
       <!-- Controls Bar: Redaction Mode + Detector Filters -->
       <section class="controls-panel" aria-label="Redaction configuration">
         <div class="control-block">
@@ -367,7 +370,7 @@
       </section>
 
       <!-- Side-by-Side Diff Preview Grid -->
-      <main class="workspace-grid">
+      <div class="workspace-grid">
         <!-- Left Diff Pane: Original Text with Highlighted PII Detections -->
         <section class="pane" aria-label="Original text with highlighted PII detections">
           <div class="pane-header">
@@ -385,8 +388,8 @@
             <div class="pane-title-group">
               <h2>Sanitized Output &mdash; Live Preview</h2>
               <div class="view-toggle" role="tablist" aria-label="Output view mode">
-                <button type="button" class="tab-btn active" id="tab-highlighted" role="tab" aria-selected="true">Highlighted</button>
-                <button type="button" class="tab-btn" id="tab-plain" role="tab" aria-selected="false">Plain Text</button>
+                <button type="button" class="tab-btn active" id="tab-highlighted" role="tab" aria-selected="true" aria-controls="output-highlighted">Highlighted</button>
+                <button type="button" class="tab-btn" id="tab-plain" role="tab" aria-selected="false" aria-controls="output-plain" tabindex="-1">Plain Text</button>
               </div>
               <span class="mode-badge" id="active-mode-badge">Mode: Full Mask</span>
             </div>
@@ -396,16 +399,18 @@
             </div>
           </div>
 
-          <div id="output-highlighted" class="output-highlighted diff-box" aria-live="polite" tabindex="0"></div>
+          <div id="output-highlighted" class="output-highlighted diff-box" role="tabpanel" aria-labelledby="tab-highlighted" aria-live="polite" tabindex="0"></div>
           <textarea
             id="output-plain"
             class="code-area hidden"
+            role="tabpanel"
+            aria-labelledby="tab-plain"
             readonly
             spellcheck="false"
             aria-label="Plain sanitized output"
           ></textarea>
         </section>
-      </main>
+      </div>
 
       <!-- Luhn Rejection Notice (shown when random 13-19 digit numbers fail Luhn check) -->
       <div id="luhn-notice" class="luhn-notice hidden" role="note"></div>
@@ -424,14 +429,15 @@
 
           <div class="table-wrap audit-scroll">
             <table class="audit-table">
+              <caption class="sr-only">Detected PII entities with type, original value, redacted output, pseudonym, and span offsets</caption>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Type</th>
-                  <th>Original Value</th>
-                  <th>Redacted Output</th>
-                  <th>Pseudonym</th>
-                  <th>Span</th>
+                  <th scope="col">#</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Original Value</th>
+                  <th scope="col">Redacted Output</th>
+                  <th scope="col">Pseudonym</th>
+                  <th scope="col">Span</th>
                 </tr>
               </thead>
               <tbody id="audit-tbody">
@@ -460,17 +466,18 @@
         </section>
       </section>
     </div>
+    </main>
   </div>
 
   <!-- =====================================================================
        Quick-Start & How-It-Helps Popup Modal
        ===================================================================== -->
-  <div id="quickstart-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="quickstart-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
           <h2 id="modal-title">ClientShield Studio — Quick-Start &amp; Privacy Guarantee</h2>
-          <p class="meta-text">How ClientShield Studio protects your data in 3 steps &bull; PromptWars x NIAT_Pune</p>
+          <p id="modal-desc" class="meta-text">How ClientShield Studio protects your data in 3 steps &bull; PromptWars x NIAT_Pune</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-modal-close" aria-label="Close modal">&times;</button>
       </div>

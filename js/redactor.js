@@ -1,10 +1,10 @@
 /**
  * redactor.js
- * Implements three live-switchable PII redaction modes:
- *   1. full       - Full Mask: [REDACTED]
+ * Implements three live-switchable PII redaction modes via single-pass O(N) reconstruction:
+ *   1. full       - Full Mask: typed tags (e.g., [REDACTED_EMAIL], [REDACTED_CARD])
  *   2. partial    - Partial Mask: retains minimal non-identifying context
  *   3. pseudonym  - Consistent Pseudonymization: identical canonical values map
- *                   to the exact same placeholder throughout the text (e.g. EMAIL_01, CARD_01).
+ *                   to the exact same placeholder throughout the text (e.g., EMAIL_01, CARD_01).
  */
 (function (root) {
   'use strict';
@@ -14,33 +14,33 @@
       ? require('./detector')
       : root.PIISanitizer.Detector;
 
-  const MODES = {
+  const MODES = Object.freeze({
     FULL: 'full',
     PARTIAL: 'partial',
     PSEUDONYM: 'pseudonym'
-  };
+  });
 
-  const FULL_MASK_LABEL = {
+  const FULL_MASK_LABEL = Object.freeze({
     EMAIL: '[REDACTED_EMAIL]',
     PHONE: '[REDACTED_PHONE]',
     IP: '[REDACTED_IP]',
     PAN: '[REDACTED_PAN]',
     AADHAAR: '[REDACTED_AADHAAR]',
     CREDIT_CARD: '[REDACTED_CARD]'
-  };
+  });
 
-  const PSEUDONYM_PREFIX = {
+  const PSEUDONYM_PREFIX = Object.freeze({
     EMAIL: 'EMAIL',
     PHONE: 'PHONE',
     IP: 'IP',
     PAN: 'PAN',
     AADHAAR: 'AADHAAR',
     CREDIT_CARD: 'CARD'
-  };
+  });
 
   /**
    * Mask all digits in `str` with 'X' except the last `keepLast` digits,
-   * while preserving separators (spaces, hyphens, parentheses, dots).
+   * preserving separators (spaces, hyphens, parentheses, dots).
    * @param {string} str
    * @param {number} keepLast
    * @returns {string}
@@ -56,8 +56,47 @@
   }
 
   /**
+   * Partially mask a credit card number while retaining only the last 4 digits.
+   * @param {string} value
+   * @returns {string}
+   */
+  function partialMaskCard(value) {
+    if (/[ -]/.test(value)) {
+      return maskDigitsKeepLast(value, 4);
+    }
+    const last4 = value.slice(-4);
+    const groups = [];
+    let remaining = Math.max(0, value.length - 4);
+    while (remaining > 0) {
+      const take = Math.min(4, remaining);
+      groups.push('X'.repeat(take));
+      remaining -= take;
+    }
+    groups.push(last4);
+    return groups.join('-');
+  }
+
+  /**
+   * Partially mask a phone number while keeping optional country code and last 4 digits.
+   * @param {string} value
+   * @returns {string}
+   */
+  function partialMaskPhone(value) {
+    const ccMatch = value.match(/^(\+\d{1,3}|00\d{1,3})([-.\s]+)(.+)$/);
+    if (ccMatch) {
+      return ccMatch[1] + ccMatch[2] + maskDigitsKeepLast(ccMatch[3], 4);
+    }
+    const compactIntl = value.match(/^(\+91|\+1|\+\d{2})(\d{6,})$/);
+    if (compactIntl) {
+      const maskedMiddle = 'X'.repeat(Math.max(0, compactIntl[2].length - 4));
+      return compactIntl[1] + maskedMiddle + compactIntl[2].slice(-4);
+    }
+    return maskDigitsKeepLast(value, 4);
+  }
+
+  /**
    * Format a partial mask for a single detected entity.
-   * @param {Object} match
+   * @param {{ type: string, subtype: string, value: string }} match
    * @returns {string}
    */
   function partialMaskEntity(match) {
@@ -66,95 +105,53 @@
     switch (type) {
       case 'EMAIL': {
         const atIdx = value.indexOf('@');
-        if (atIdx <= 0) return '[REDACTED]';
-        const local = value.slice(0, atIdx);
-        const domain = value.slice(atIdx + 1);
-        const firstChar = local[0];
-        return `${firstChar}***@${domain}`;
+        if (atIdx <= 0) return FULL_MASK_LABEL.EMAIL;
+        return `${value[0]}***@${value.slice(atIdx + 1)}`;
       }
-
-      case 'CREDIT_CARD': {
-        // Preserve existing separators if present; otherwise group as XXXX-XXXX-XXXX-1234
-        if (/[ -]/.test(value)) {
-          return maskDigitsKeepLast(value, 4);
-        }
-        const last4 = value.slice(-4);
-        const maskedLen = Math.max(0, value.length - 4);
-        const groups = [];
-        let remaining = maskedLen;
-        while (remaining > 0) {
-          const take = Math.min(4, remaining);
-          groups.push('X'.repeat(take));
-          remaining -= take;
-        }
-        groups.push(last4);
-        return groups.join('-');
-      }
-
-      case 'PAN': {
-        // 10 chars (e.g. ABCDE1234F -> XXXXXX234F)
+      case 'CREDIT_CARD':
+        return partialMaskCard(value);
+      case 'PAN':
         return 'X'.repeat(Math.max(0, value.length - 4)) + value.slice(-4);
-      }
-
-      case 'AADHAAR': {
-        // 12 digits: retain last 4 digits, preserve separator format if present
+      case 'AADHAAR':
         return maskDigitsKeepLast(value, 4);
-      }
-
-      case 'PHONE': {
-        // Preserve leading international country code (e.g. +91, +1, +44) and last 4 digits
-        const ccMatch = value.match(/^(\+\d{1,3}|00\d{1,3})([-.\s]+)(.+)$/);
-        if (ccMatch) {
-          const prefix = ccMatch[1];
-          const sep = ccMatch[2];
-          const rest = ccMatch[3];
-          return prefix + sep + maskDigitsKeepLast(rest, 4);
-        }
-        // Compact +CC without separators (e.g. +919876543210)
-        const compactIntl = value.match(/^(\+91|\+1|\+\d{2})(\d{6,})$/);
-        if (compactIntl) {
-          return compactIntl[1] + 'X'.repeat(Math.max(0, compactIntl[2].length - 4)) + compactIntl[2].slice(-4);
-        }
-        return maskDigitsKeepLast(value, 4);
-      }
-
+      case 'PHONE':
+        return partialMaskPhone(value);
       case 'IP': {
         if (subtype === 'IPv4') {
           const octets = value.split('.');
           return `${octets[0]}.${octets[1]}.XXX.XXX`;
         }
-        // IPv6
-        if (value.startsWith('::')) {
-          return '::XXXX';
-        }
-        const firstGroup = value.split(':')[0];
-        return `${firstGroup}:XXXX:XXXX:XXXX`;
+        return value.startsWith('::') ? '::XXXX' : `${value.split(':')[0]}:XXXX:XXXX:XXXX`;
       }
-
       default:
         return '[REDACTED]';
     }
   }
 
   /**
+   * Resolve the replacement string for a match given the active mode and pseudonym token.
+   * @param {Object} match
+   * @param {string} mode
+   * @param {string} pseudonymToken
+   * @returns {string}
+   */
+  function resolveReplacement(match, mode, pseudonymToken) {
+    if (mode === MODES.FULL) return FULL_MASK_LABEL[match.type] || '[REDACTED]';
+    if (mode === MODES.PARTIAL) return partialMaskEntity(match);
+    if (mode === MODES.PSEUDONYM) return pseudonymToken;
+    return '[REDACTED]';
+  }
+
+  /**
    * Sanitize input text using the chosen redaction mode.
-   * Reconstructs output in a single O(N) slice pass over non-overlapping matches.
-   *
    * @param {string} text
-   * @param {Object} [options]
-   * @param {'full'|'partial'|'pseudonym'} [options.mode='full']
-   * @param {Object<string, boolean>} [options.enabledTypes]
-   * @returns {{
-   *   output: string,
-   *   matches: Array<Object>,
-   *   rejectedCards: Array<Object>,
-   *   counts: Object<string, number>,
-   *   pseudonymMap: Array<{ type: string, canonical: string, token: string, originalSamples: string[], count: number }>
-   * }}
+   * @param {{ mode?: 'full'|'partial'|'pseudonym', enabledTypes?: Object<string, boolean> }} [options]
+   * @returns {{ output: string, matches: Array<Object>, rejectedCards: Array<Object>, counts: Object<string, number>, pseudonymMap: Array<Object> }}
    */
   function redact(text, options) {
+    const safeText = typeof text === 'string' ? text : '';
     const mode = (options && options.mode) || MODES.FULL;
-    const { matches, rejectedCards } = Detector.detect(text, options);
+    const { matches, rejectedCards } = Detector.detect(safeText, options);
 
     const counts = {
       TOTAL: matches.length,
@@ -166,7 +163,6 @@
       CREDIT_CARD: 0
     };
 
-    // State for consistent pseudonymization
     const typeCounters = {};
     const canonicalToEntry = new Map();
 
@@ -195,36 +191,23 @@
         }
       }
 
-      let replacement;
-      if (mode === MODES.FULL) {
-        replacement = FULL_MASK_LABEL[match.type] || '[REDACTED]';
-      } else if (mode === MODES.PARTIAL) {
-        replacement = partialMaskEntity(match);
-      } else if (mode === MODES.PSEUDONYM) {
-        replacement = entry.token;
-      } else {
-        replacement = '[REDACTED]';
-      }
-
       return Object.assign({}, match, {
-        replacement,
+        replacement: resolveReplacement(match, mode, entry.token),
         pseudonym: entry.token
       });
     });
 
-    // Single-pass slice reconstruction (safe against overlapping/substring collisions)
-    let output = '';
+    const segments = [];
     let cursor = 0;
     for (let i = 0; i < enrichedMatches.length; i++) {
       const m = enrichedMatches[i];
-      output += text.slice(cursor, m.start);
-      output += m.replacement;
+      segments.push(safeText.slice(cursor, m.start), m.replacement);
       cursor = m.end;
     }
-    output += text.slice(cursor);
+    segments.push(safeText.slice(cursor));
 
     return {
-      output,
+      output: segments.join(''),
       matches: enrichedMatches,
       rejectedCards,
       counts,
@@ -232,12 +215,13 @@
     };
   }
 
-  const Redactor = {
+  const Redactor = Object.freeze({
     MODES,
+    FULL_MASK_LABEL,
     PSEUDONYM_PREFIX,
     partialMaskEntity,
     redact
-  };
+  });
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = Redactor;

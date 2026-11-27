@@ -187,6 +187,54 @@ test('Mode 3: Consistent Pseudonymization maps identical canonical values to ide
   assert.strictEqual(res.pseudonymMap.length, 5);
 });
 
+test('Edge cases: empty, whitespace, null, and undefined inputs are handled safely', () => {
+  for (const val of ['', '   ', null, undefined]) {
+    const det = Detector.detect(val);
+    assert.deepStrictEqual(det, { matches: [], rejectedCards: [] });
+    const red = Redactor.redact(val, { mode: 'full' });
+    assert.strictEqual(red.output, typeof val === 'string' ? val : '');
+    assert.strictEqual(red.counts.TOTAL, 0);
+  }
+});
+
+test('Selective detector toggles skip disabled PII categories', () => {
+  const text = 'Email john@acme.com, PAN ABCDE1234F, Card 4532-0151-1283-0366';
+  const res = Redactor.redact(text, {
+    mode: 'full',
+    enabledTypes: { EMAIL: false, PAN: true, CREDIT_CARD: false }
+  });
+  assert.strictEqual(res.matches.length, 1);
+  assert.strictEqual(res.matches[0].type, 'PAN');
+  assert.ok(res.output.includes('john@acme.com'));
+  assert.ok(res.output.includes('[REDACTED_PAN]'));
+  assert.ok(res.output.includes('4532-0151-1283-0366'));
+});
+
+test('Partial Mask edge cases: unformatted card, compact +91 phone, short email, and ::1 IPv6', () => {
+  const text = 'a@b.co | 4532015112830366 | +919876543210 | ::1';
+  const res = Redactor.redact(text, { mode: 'partial' });
+  assert.strictEqual(res.output, 'a***@b.co | XXXX-XXXX-XXXX-0366 | +91XXXXXX3210 | ::XXXX');
+});
+
+test('Adjacent non-overlapping entities are all detected and reconstructed accurately', () => {
+  const text = 'a@b.co,9876543210,ABCDE1234F';
+  const res = Redactor.redact(text, { mode: 'pseudonym' });
+  assert.strictEqual(res.output, 'EMAIL_01,PHONE_01,PAN_01');
+  assert.strictEqual(res.matches.length, 3);
+});
+
+test('IOHelpers edge cases: paths, extensionless filenames, and empty prompt logs', () => {
+  assert.deepStrictEqual(IOHelpers.parseFilename('C:\\fakepath\\Report 2026.CSV'), {
+    baseName: 'Report 2026',
+    ext: '.csv',
+    originalName: 'Report 2026.CSV'
+  });
+  assert.strictEqual(IOHelpers.buildSanitizedFilename('Report 2026.CSV').filename, 'Report_2026_sanitized.csv');
+  assert.strictEqual(IOHelpers.buildSanitizedFilename('noextension').filename, 'sanitized_output.txt');
+  const emptyMd = IOHelpers.formatPromptLogMarkdown([], new Date('2026-11-27T05:00:00.000Z'));
+  assert.ok(emptyMd.includes('_No prompts recorded yet._'));
+});
+
 console.log('\n=== 4. File I/O & Prompt Log Export Tests ===');
 
 test('File Upload Helper validates .txt/.csv and generates sanitized download names', () => {

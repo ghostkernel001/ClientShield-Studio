@@ -8,10 +8,10 @@
   'use strict';
 
   const STORAGE_KEY = 'clientshield_studio_theme_v1';
-  const THEMES = {
+  const THEMES = Object.freeze({
     DARK: 'dark',
     LIGHT: 'light'
-  };
+  });
 
   const PALETTES = {
     dark: {
@@ -121,7 +121,7 @@
     document.documentElement.setAttribute('data-theme', getSavedTheme());
   }
 
-  const ThemeManager = {
+  const ThemeManager = Object.freeze({
     STORAGE_KEY,
     THEMES,
     PALETTES,
@@ -131,7 +131,7 @@
     getCurrentTheme,
     toggleTheme,
     getPalette
-  };
+  });
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = ThemeManager;

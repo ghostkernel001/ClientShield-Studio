@@ -146,6 +146,27 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  top: 14px;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .app-shell {
   max-width: 1320px;
   margin: 0 auto;
@@ -219,14 +240,6 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.app-header h1 {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--text);
 }
 
 .subtitle {
@@ -687,10 +700,28 @@ body {
   opacity: 0.75;
 }
 
-.code-area:focus,
-.output-highlighted:focus,
-.diff-box:focus {
-  outline: none;
+.btn:focus-visible,
+.tab-btn:focus-visible,
+.modal-close-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.code-area:focus-visible,
+.output-highlighted:focus-visible,
+.diff-box:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 .output-placeholder {
@@ -1240,29 +1271,25 @@ body {
   background-image: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.13), transparent 65%);
 }
 
-.benefit-circle.icon-safe,
-.benefit-icon.icon-safe {
+.benefit-circle.icon-safe {
   background: var(--type-phone-bg);
   color: var(--type-phone-fg);
   border-color: var(--type-phone-border);
 }
 
-.benefit-circle.icon-card,
-.benefit-icon.icon-card {
+.benefit-circle.icon-card {
   background: var(--type-card-bg);
   color: var(--type-card-fg);
   border-color: var(--type-card-border);
 }
 
-.benefit-circle.icon-accent,
-.benefit-icon.icon-accent {
+.benefit-circle.icon-accent {
   background: var(--type-email-bg);
   color: var(--type-email-fg);
   border-color: var(--type-email-border);
 }
 
-.benefit-circle.icon-purple,
-.benefit-icon.icon-purple {
+.benefit-circle.icon-purple {
   background: var(--type-aadhaar-bg);
   color: var(--type-aadhaar-fg);
   border-color: var(--type-aadhaar-border);
