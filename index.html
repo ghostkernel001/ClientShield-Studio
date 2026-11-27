@@ -66,71 +66,156 @@
          Landing Overview Section (Shown First)
          =================================================================== -->
     <section id="landing-view" class="landing-view" aria-label="ClientShield Studio overview">
-      <div class="hero-card">
-        <div class="hero-eyebrow">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>ClientShield Studio &bull; Client-Side PII Sanitization &amp; Redaction &bull; PromptWars x NIAT_Pune</span>
+      <!-- Split Hero Card: Overview + Live Before/After Preview -->
+      <div class="hero-card hero-split">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>ClientShield Studio &bull; Client-Side PII Sanitization &amp; Redaction &bull; PromptWars x NIAT_Pune</span>
+          </div>
+
+          <h1 class="hero-title">Sanitize Sensitive PII Instantly — Without Ever Leaving Your Browser</h1>
+
+          <p class="hero-description">
+            ClientShield Studio detects, validates, and redacts personally identifiable information (PII) locally in
+            browser memory. Zero text or uploaded files ever reach an external server&mdash;protecting user privacy
+            and compliance from day one.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg btn-pill" id="btn-start-studio">
+              <span aria-hidden="true">&#128640;</span> Start Redaction Studio
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg btn-pill" id="btn-start-sample">
+              <span aria-hidden="true">&#9889;</span> Try With Sample Log
+            </button>
+          </div>
+
+          <div class="hero-pii-tags" aria-label="Supported PII entity categories">
+            <span class="type-badge token-EMAIL">Emails</span>
+            <span class="type-badge token-PHONE">Indian +91 &amp; Intl Phones</span>
+            <span class="type-badge token-IP">IPv4 &amp; IPv6</span>
+            <span class="type-badge token-PAN">Indian PAN</span>
+            <span class="type-badge token-AADHAAR">Indian Aadhaar</span>
+            <span class="type-badge token-CREDIT_CARD">Luhn Credit Cards</span>
+          </div>
         </div>
 
-        <h1 class="hero-title">Sanitize Sensitive PII Instantly — Without Ever Leaving Your Browser</h1>
+        <div class="hero-preview-panel" aria-label="Before and after PII redaction preview">
+          <div class="mini-code-card">
+            <div class="mini-code-head">
+              <span class="mini-code-label">RAW INPUT</span>
+              <span class="mini-code-status status-risk">CONTAINS PII</span>
+            </div>
+            <div class="mini-code-body">
+              <div>User: <span class="pii-tag token-EMAIL">aarav@example.com</span> | PAN: <span class="pii-tag token-PAN">ABCDE1234F</span></div>
+              <div>Card: <span class="pii-tag token-CREDIT_CARD">4532 0151 1283 0366</span> | Order Ref: 1234 5678 9012 3456</div>
+            </div>
+          </div>
 
-        <p class="hero-description">
-          ClientShield Studio detects, validates, and redacts personally identifiable information from support tickets,
-          raw logs, and CSV exports right inside your browser memory. Zero backend servers, zero external APIs, and
-          zero risk of leaking sensitive customer data over the network.
-        </p>
+          <div class="hero-preview-arrow" aria-hidden="true">&darr; 100% Local In-Browser Redaction &darr;</div>
 
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary btn-lg" id="btn-start-studio">
-            Start ClientShield Studio
-          </button>
-          <button type="button" class="btn btn-secondary btn-lg" id="btn-start-sample">
-            Start With Sample Noisy Log
-          </button>
-        </div>
-
-        <div class="hero-pii-tags" aria-label="Supported PII entity categories">
-          <span class="type-badge token-EMAIL">Emails</span>
-          <span class="type-badge token-PHONE">Indian +91 &amp; Intl Phones</span>
-          <span class="type-badge token-IP">IPv4 &amp; IPv6</span>
-          <span class="type-badge token-PAN">Indian PAN</span>
-          <span class="type-badge token-AADHAAR">Indian Aadhaar</span>
-          <span class="type-badge token-CREDIT_CARD">Luhn Credit Cards</span>
+          <div class="mini-code-card mini-code-safe">
+            <div class="mini-code-head">
+              <span class="mini-code-label">SANITIZED OUTPUT</span>
+              <span class="mini-code-status status-safe">SAFE TO SHARE</span>
+            </div>
+            <div class="mini-code-body">
+              <div>User: <span class="redacted-pill">EMAIL_01</span> | PAN: <span class="redacted-pill">PAN_01</span></div>
+              <div>Card: <span class="redacted-pill">CARD_01</span> | Order Ref: 1234 5678 9012 3456</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 4 Feature / How-It-Helps Cards -->
-      <div class="benefits-grid" aria-label="How ClientShield Studio helps">
-        <article class="benefit-card">
-          <div class="benefit-icon icon-safe" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              <path d="M9 12l2 2 4-4"></path>
+      <!-- 4-Step Horizontal Workflow Bar -->
+      <div class="steps-strip" aria-label="4-step redaction workflow">
+        <div class="step-item">
+          <div class="step-circle icon-amber" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
             </svg>
           </div>
-          <h2>Zero-Server Privacy</h2>
+          <h2>1. Paste or Upload</h2>
+          <p>Drop raw text, logs, or local <code>.txt</code> / <code>.csv</code> files in browser memory.</p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle icon-sky" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h2>2. Detect &amp; Verify</h2>
+          <p>Matches Emails, Phones, IPs, PAN, Aadhaar &amp; Luhn-verified Cards.</p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle icon-cyan" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+            </svg>
+          </div>
+          <h2>3. Choose Masking</h2>
+          <p>Toggle Full Mask, Partial Mask, or Consistent Pseudonymization.</p>
+        </div>
+
+        <div class="step-item">
+          <div class="step-circle icon-sky" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <h2>4. Audit &amp; Export</h2>
+          <p>Inspect side-by-side diffs, audit table &amp; download clean files.</p>
+        </div>
+      </div>
+
+      <!-- 6 Feature / How-It-Helps Cards (3x2 Grid) -->
+      <div class="benefits-grid benefits-six" aria-label="How ClientShield Studio helps">
+        <article class="benefit-card glow-emerald">
+          <div class="benefit-circle icon-safe" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h2>Zero-Server Guarantee</h2>
           <p>
-            Every regex check, Luhn verification, and file read runs 100% locally in JavaScript.
-            A strict Content Security Policy blocks all outbound connections so no data ever leaves your device.
+            Runs 100% offline via JavaScript <code>FileReader</code> and <code>Blob</code> APIs&mdash;verifiable
+            with zero network requests.
           </p>
         </article>
 
-        <article class="benefit-card">
-          <div class="benefit-icon icon-card" aria-hidden="true">
+        <article class="benefit-card glow-red">
+          <div class="benefit-circle icon-card" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="5" width="20" height="14" rx="2"></rect>
               <line x1="2" y1="10" x2="22" y2="10"></line>
             </svg>
           </div>
-          <h2>Indian PAN/Aadhaar + Luhn Card Validation</h2>
+          <h2>Luhn Card Validation</h2>
           <p>
-            Validates Indian PAN (<code>ABCDE1234F</code>), 12-digit Aadhaar (rejecting leading <code>0</code>/<code>1</code>),
-            and enforces the Luhn checksum on 13–19 digit cards so random 16-digit decoy IDs are ignored.
+            Validates real 13&ndash;19 digit payment cards with the Luhn checksum while ignoring fake 16-digit order IDs.
           </p>
         </article>
 
-        <article class="benefit-card">
-          <div class="benefit-icon icon-accent" aria-hidden="true">
+        <article class="benefit-card glow-amber">
+          <div class="benefit-circle icon-amber" aria-hidden="true">
+            <span class="icon-text-badge">IN</span>
+          </div>
+          <h2>Indian KYC Identifiers</h2>
+          <p>
+            Built-in regex accuracy for Indian PAN (<code>ABCDE1234F</code>) and 12-digit Aadhaar formats.
+          </p>
+        </article>
+
+        <article class="benefit-card glow-sky">
+          <div class="benefit-circle icon-accent" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="16 3 21 3 21 8"></polyline>
               <line x1="4" y1="20" x2="21" y2="3"></line>
@@ -138,27 +223,35 @@
               <line x1="15" y1="15" x2="21" y2="21"></line>
             </svg>
           </div>
-          <h2>3 Live Redaction Modes</h2>
+          <h2>Consistent Pseudonyms</h2>
           <p>
-            Switch instantaneously between <strong>Full Mask</strong> (<code>[REDACTED]</code>),
-            <strong>Partial Mask</strong> (<code>j***@domain.com</code>, <code>XXXX-XXXX-XXXX-0366</code>), and
-            <strong>Consistent Pseudonymization</strong> (<code>EMAIL_01</code>, <code>CARD_01</code>).
+            Maps repeated values to deterministic tokens (<code>EMAIL_01</code>, <code>PAN_01</code>) so logs stay analyzable.
           </p>
         </article>
 
-        <article class="benefit-card">
-          <div class="benefit-icon icon-purple" aria-hidden="true">
+        <article class="benefit-card glow-purple">
+          <div class="benefit-circle icon-purple" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="12" y1="18" x2="12" y2="12"></line>
-              <polyline points="9 15 12 18 15 15"></polyline>
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="12" y1="3" x2="12" y2="21"></line>
             </svg>
           </div>
-          <h2>Side-by-Side Audit &amp; .txt / .csv Export</h2>
+          <h2>Live Audit &amp; Diff View</h2>
           <p>
-            Compare raw text against color-coded sanitized output, verify non-overlapping spans in the audit table,
-            upload local <code>.txt</code>/<code>.csv</code> files, and download <code>&lt;name&gt;_sanitized</code> files locally.
+            Side-by-side color-coded highlights paired with a grouped Detection &amp; Redaction Audit Table.
+          </p>
+        </article>
+
+        <article class="benefit-card glow-cyan">
+          <div class="benefit-circle icon-cyan" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <h2>Dual Privacy Themes</h2>
+          <p>
+            Switch seamlessly between Security Dark Mode and Clean Privacy Light Mode anytime.
           </p>
         </article>
       </div>

@@ -960,13 +960,174 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 36px 32px;
+  padding: 30px 28px;
   box-shadow: var(--shadow-md);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
+}
+
+.hero-preview-panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-code-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-code-safe {
+  border-color: var(--privacy-border);
+}
+
+.mini-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.mini-code-label {
+  color: var(--text-muted);
+}
+
+.mini-code-status.status-risk {
+  color: var(--type-card-fg);
+}
+
+.mini-code-status.status-safe {
+  color: var(--safe);
+}
+
+.mini-code-body {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 2;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.hero-preview-arrow {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.btn-pill {
+  border-radius: 999px;
+}
+
+/* 4-Step Horizontal Workflow Strip */
+.steps-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
   transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.step-item {
+  padding: 22px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border-right: 1px solid var(--border);
+}
+
+.step-item:last-child {
+  border-right: none;
+}
+
+.step-item h2 {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.step-item p {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.step-item code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.step-circle,
+.benefit-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.icon-amber {
+  background: var(--type-pan-bg);
+  color: var(--type-pan-fg);
+  border-color: var(--type-pan-border);
+}
+
+.icon-sky {
+  background: var(--type-email-bg);
+  color: var(--type-email-fg);
+  border-color: var(--type-email-border);
+}
+
+.icon-cyan {
+  background: var(--type-ip-bg);
+  color: var(--type-ip-fg);
+  border-color: var(--type-ip-border);
+}
+
+.icon-text-badge {
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .hero-eyebrow {
@@ -1032,51 +1193,75 @@ body {
   gap: 16px;
 }
 
+.benefits-grid.benefits-six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .benefit-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 20px;
+  padding: 24px 22px;
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 10px;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .benefit-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  border-color: var(--primary);
+  transform: translateY(-2px);
 }
 
-.benefit-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
+.benefit-card.glow-emerald {
+  background-image: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.13), transparent 65%);
 }
 
+.benefit-card.glow-red {
+  background-image: radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.13), transparent 65%);
+}
+
+.benefit-card.glow-amber {
+  background-image: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.13), transparent 65%);
+}
+
+.benefit-card.glow-sky {
+  background-image: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.13), transparent 65%);
+}
+
+.benefit-card.glow-purple {
+  background-image: radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.14), transparent 65%);
+}
+
+.benefit-card.glow-cyan {
+  background-image: radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.13), transparent 65%);
+}
+
+.benefit-circle.icon-safe,
 .benefit-icon.icon-safe {
   background: var(--type-phone-bg);
   color: var(--type-phone-fg);
   border-color: var(--type-phone-border);
 }
 
+.benefit-circle.icon-card,
 .benefit-icon.icon-card {
   background: var(--type-card-bg);
   color: var(--type-card-fg);
   border-color: var(--type-card-border);
 }
 
+.benefit-circle.icon-accent,
 .benefit-icon.icon-accent {
   background: var(--type-email-bg);
   color: var(--type-email-fg);
   border-color: var(--type-email-border);
 }
 
+.benefit-circle.icon-purple,
 .benefit-icon.icon-purple {
   background: var(--type-aadhaar-bg);
   color: var(--type-aadhaar-fg);
@@ -1266,17 +1451,36 @@ body {
 }
 
 @media (max-width: 1080px) {
-  .benefits-grid {
+  .hero-split {
+    grid-template-columns: 1fr;
+  }
+
+  .steps-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .step-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .benefits-grid,
+  .benefits-grid.benefits-six {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
-  .benefits-grid {
+  .steps-strip,
+  .benefits-grid,
+  .benefits-grid.benefits-six {
     grid-template-columns: 1fr;
   }
 
+  .step-item {
+    border-right: none;
+  }
+
   .hero-card {
-    padding: 24px 20px;
+    padding: 22px 18px;
   }
 }
