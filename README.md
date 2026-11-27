@@ -25,8 +25,9 @@ ClientShield Studio is a 100% client-side, browser-based PII detection, validati
 ## Quick Start
 
 1. Open `index.html` directly in any modern browser (no build step or server required).
-2. Click **Start ClientShield Studio** (or **Start With Sample Noisy Log**) to begin sanitizing text or `.txt`/`.csv` files locally.
-3. Open `tests/test-runner.html` in a browser (or run `node tests/test-engine.js`) to run the automated test suite.
+2. Click **Start Redaction Studio** (or **Try With Sample Log**) to begin sanitizing text or `.txt`/`.csv` files locally.
+3. Open `video/overview-video.html` in a browser to watch the 63-second HD animated project summary video (with synced voiceover narration and one-click `.webm` video download).
+4. Open `tests/test-runner.html` in a browser (or run `node tests/test-engine.js`) to run the automated test suite.
 
 ## Project Structure
 
@@ -40,6 +41,8 @@ ClientShield Studio is a 100% client-side, browser-based PII detection, validati
 │   ├── redactor.js         # Full Mask, Partial Mask, and Consistent Pseudonymization engine
 │   ├── io-helpers.js       # Local .txt/.csv FileReader/Blob helpers & Markdown exporter
 │   └── app.js              # Reactive client-side UI controller
+├── video/
+│   └── overview-video.html # 1280x720 HD animated explainer video player & local .webm exporter
 └── tests/
     ├── test-runner.html    # Zero-dependency browser test suite
     └── test-engine.js      # Node.js test suite
