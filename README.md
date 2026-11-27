@@ -26,25 +26,21 @@ ClientShield Studio is a 100% client-side, browser-based PII detection, validati
 
 1. Open `index.html` directly in any modern browser (no build step or server required).
 2. Click **Start Redaction Studio** (or **Try With Sample Log**) to begin sanitizing text or `.txt`/`.csv` files locally.
-3. Watch `video/ClientShield-Studio-Summary.mp4` (1280×720 HD narrated summary video) or open `video/overview-video.html` in a browser for the interactive animated walkthrough.
-4. Open `tests/test-runner.html` in a browser (or run `node tests/test-engine.js`) to run the automated test suite.
+3. Open `tests/test-runner.html` in a browser (or run `node tests/test-engine.js`) to run the automated test suite.
 
 ## Project Structure
 
 ```text
-├── index.html                           # Landing overview, Quick-Start modal, and Redaction Studio UI
-├── styles.css                           # Security Dark & Clean Privacy Light CSS variable theme system
+├── index.html              # Landing overview, Quick-Start modal, and Redaction Studio UI
+├── styles.css              # Security Dark & Clean Privacy Light CSS variable theme system
 ├── js/
-│   ├── theme.js                         # Dual theme manager with localStorage persistence
-│   ├── validators.js                    # Luhn, PAN, Aadhaar, Email, Phone, IPv4/IPv6 validators
-│   ├── detector.js                      # Multi-pattern detection & deterministic overlap resolver
-│   ├── redactor.js                      # Full Mask, Partial Mask, and Consistent Pseudonymization engine
-│   ├── io-helpers.js                    # Local .txt/.csv FileReader/Blob helpers & Markdown exporter
-│   └── app.js                           # Reactive client-side UI controller
-├── video/
-│   ├── ClientShield-Studio-Summary.mp4  # 1280x720 HD narrated project summary video (H.264 / AAC)
-│   └── overview-video.html              # Interactive animated explainer video player & local .webm exporter
+│   ├── theme.js            # Dual theme manager with localStorage persistence
+│   ├── validators.js       # Luhn, PAN, Aadhaar, Email, Phone, IPv4/IPv6 validators
+│   ├── detector.js         # Multi-pattern detection & deterministic overlap resolver
+│   ├── redactor.js         # Full Mask, Partial Mask, and Consistent Pseudonymization engine
+│   ├── io-helpers.js       # Local .txt/.csv FileReader/Blob helpers & Markdown exporter
+│   └── app.js              # Reactive client-side UI controller
 └── tests/
-    ├── test-runner.html                 # Zero-dependency browser test suite
-    └── test-engine.js                   # Node.js test suite
+    ├── test-runner.html    # Zero-dependency browser test suite
+    └── test-engine.js      # Node.js test suite
 ```
