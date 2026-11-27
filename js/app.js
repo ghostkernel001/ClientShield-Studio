@@ -18,7 +18,7 @@
     'KYC Details: PAN ABCDE1234F (verified twice: ABCDE1234F) | Aadhaar: 2345 6789 0123 and 2345-6789-0123',
     'Invalid Aadhaar (should NOT match): 0123 4567 8901 and 1234-5678-9012',
     'Payment Card (Luhn valid): 4532-0151-1283-0366 (same card: 4532 0151 1283 0366)',
-    'Random 16-digit ID (fails Luhn, should NOT match): 1234-5678-9012-3456 and 9999888877776666',
+    'Order Ref ID (16-digit non-Luhn decoy, should NOT match): 1234 5678 9012 3456, 1234-5678-9012-3456, and 9999888877776666',
     'Client IPs: 192.168.1.45, 2001:0db8:85a3::8a2e:0370:7334, and IPv4-mapped ::ffff:192.0.2.128',
     'Overlap Test: email containing PAN-like local part ABCDE1234F@company.org'
   ].join('\n');
