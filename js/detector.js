@@ -38,7 +38,7 @@
    * Pattern specifications for candidate extraction prior to strict validation.
    */
   const PATTERNS = Object.freeze({
-    EMAIL: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}(?![A-Za-z0-9._%+-])/g,
+    EMAIL: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,24}(?![A-Za-z0-9_%+-]|\.[A-Za-z0-9])/g,
     CREDIT_CARD: /(?<![A-Za-z0-9+])(?:\d[ -]?){12,18}\d(?![A-Za-z0-9])/g,
     PAN: /(?<![A-Za-z0-9])[A-Z]{5}[0-9]{4}[A-Z](?![A-Za-z0-9])/g,
     AADHAAR: /(?<![A-Za-z0-9+])(?<![0-9][ -]?)[2-9]\d{3}(?:([ -])\d{4}\1\d{4}|\d{8})(?![A-Za-z0-9])(?![ -]?[0-9])/g,
