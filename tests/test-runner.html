@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; frame-src 'none'; object-src 'none';">
+  <title>ClientShield Studio — Client-Side Test Runner</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    h1 { font-size: 1.15rem; margin: 0 0 12px; }
+    .summary { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-weight: 700; }
+    .summary.ok { background: #064e3b; color: #a7f3d0; }
+    .summary.err { background: #7f1d1d; color: #fecaca; }
+    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    li { padding: 8px 12px; border-radius: 6px; background: #1e293b; }
+    li.pass { border-left: 4px solid #10b981; }
+    li.fail { border-left: 4px solid #ef4444; color: #fecaca; }
+    .err-msg { display: block; margin-top: 4px; font-size: 0.85em; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>ClientShield Studio — Automated Browser Test Suite</h1>
+  <div id="summary" class="summary">Running tests...</div>
+  <ul id="results"></ul>
+
+  <script src="../js/theme.js"></script>
+  <script src="../js/validators.js"></script>
+  <script src="../js/detector.js"></script>
+  <script src="../js/redactor.js"></script>
+  <script src="../js/io-helpers.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const { Validators, Detector, Redactor, IOHelpers, ThemeManager } = window.PIISanitizer;
+      const resultsEl = document.getElementById('results');
+      const summaryEl = document.getElementById('summary');
+
+      let passed = 0;
+      let failed = 0;
+
+      function assertEq(actual, expected, msg) {
+        const a = JSON.stringify(actual);
+        const b = JSON.stringify(expected);
+        if (a !== b) {
+          throw new Error((msg ? msg + ': ' : '') + `Expected ${b}, got ${a}`);
+        }
+      }
+
+      function assertTrue(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      function test(name, fn) {
+        const li = document.createElement('li');
+        try {
+          fn();
+          passed += 1;
+          li.className = 'pass';
+          li.textContent = `PASS — ${name}`;
+        } catch (err) {
+          failed += 1;
+          li.className = 'fail';
+          li.textContent = `FAIL — ${name}`;
+          const span = document.createElement('span');
+          span.className = 'err-msg';
+          span.textContent = err.message;
+          li.appendChild(span);
+        }
+        resultsEl.appendChild(li);
+      }
+
+      test('Luhn accepts valid 13, 15, 16, and 19 digit cards', () => {
+        assertEq(Validators.isValidLuhn('4532-0151-1283-0366'), true);
+        assertEq(Validators.isValidLuhn('4532 0151 1283 0366'), true);
+        assertEq(Validators.isValidLuhn('3782 822463 10005'), true);
+        assertEq(Validators.isValidLuhn('4111111111119'), true);
+        assertEq(Validators.isValidLuhn('6221260000000000001'), true);
+      });
+
+      test('Luhn rejects invalid 16-digit numbers and all-zeros', () => {
+        assertEq(Validators.isValidLuhn('1234-5678-9012-3456'), false);
+        assertEq(Validators.isValidLuhn('9999888877776666'), false);
+        assertEq(Validators.isValidLuhn('4532-0151-1283-0367'), false);
+        assertEq(Validators.isValidLuhn('0000000000000000'), false);
+      });
+
+      test('Indian PAN enforces 5 uppercase + 4 digits + 1 uppercase', () => {
+        assertEq(Validators.isValidPAN('ABCDE1234F'), true);
+        assertEq(Validators.isValidPAN('abcde1234f'), false);
+        assertEq(Validators.isValidPAN('ABCD12345F'), false);
+      });
+
+      test('Indian Aadhaar accepts 12 digits [2-9] and rejects leading 0/1', () => {
+        assertEq(Validators.isValidAadhaar('2345 6789 0123'), true);
+        assertEq(Validators.isValidAadhaar('2345-6789-0123'), true);
+        assertEq(Validators.isValidAadhaar('987654321098'), true);
+        assertEq(Validators.isValidAadhaar('0123 4567 8901'), false);
+        assertEq(Validators.isValidAadhaar('1234-5678-9012'), false);
+      });
+
+      test('IPv4 and IPv6 validators reject timestamps, MACs, and invalid octets', () => {
+        assertEq(Validators.isValidIPv4('192.168.1.45'), true);
+        assertEq(Validators.isValidIPv4('256.1.1.1'), false);
+        assertEq(Validators.isValidIPv4('01.2.3.4'), false);
+        assertEq(Validators.isValidIPv6('2001:0db8:85a3:0000:0000:8a2e:0370:7334'), true);
+        assertEq(Validators.isValidIPv6('2001:db8::1'), true);
+        assertEq(Validators.isValidIPv6('::1'), true);
+        assertEq(Validators.isValidIPv6('::ffff:192.0.2.128'), true);
+        assertEq(Validators.isValidIPv6('10:35:35'), false);
+        assertEq(Validators.isValidIPv6('00:1A:2B:3C:4D:5E'), false);
+      });
+
+      test('Detects emails cleanly without capturing trailing period', () => {
+        const { matches } = Detector.detect('Reach me at john.doe+work@sub.example.co.in.');
+        assertEq(matches.length, 1);
+        assertEq(matches[0].type, 'EMAIL');
+        assertEq(matches[0].value, 'john.doe+work@sub.example.co.in');
+      });
+
+      test('Detects Indian +91 / 10-digit mobile and international phones without flagging dates', () => {
+        const input = 'Date: 2026-11-27. Call +91 98765 43210, 9876543210, +1 (415) 555-2671, or +44 20 7946 0958.';
+        const { matches } = Detector.detect(input);
+        assertEq(matches.map((m) => [m.type, m.value]), [
+          ['PHONE', '+91 98765 43210'],
+          ['PHONE', '9876543210'],
+          ['PHONE', '+1 (415) 555-2671'],
+          ['PHONE', '+44 20 7946 0958']
+        ]);
+      });
+
+      test('Random 16-digit non-Luhn numbers are NOT flagged as cards, Aadhaar, or phones', () => {
+        const input = 'Order Ref: 1234 5678 9012 3456 | Tracking IDs: 1234-5678-9012-3456, 2345 6789 0123 4567, and 9999888877776666.';
+        const { matches, rejectedCards } = Detector.detect(input);
+        assertEq(matches.length, 0);
+        assertEq(rejectedCards.length, 4);
+      });
+
+      test('Overlap: Email with PAN or phone local-part resolves strictly to EMAIL', () => {
+        const { matches } = Detector.detect('Email: ABCDE1234F@company.org and 9876543210@mail.com');
+        assertEq(matches.map((m) => [m.type, m.value]), [
+          ['EMAIL', 'ABCDE1234F@company.org'],
+          ['EMAIL', '9876543210@mail.com']
+        ]);
+      });
+
+      test('Overlap: IPv4-mapped IPv6 resolves strictly to single IPv6 match', () => {
+        const { matches } = Detector.detect('Mapped host ::ffff:192.0.2.128 and v1.2.3.4 and 10.0.0.1.');
+        assertEq(matches.map((m) => [m.type, m.subtype, m.value]), [
+          ['IP', 'IPv6', '::ffff:192.0.2.128'],
+          ['IP', 'IPv4', '10.0.0.1']
+        ]);
+      });
+
+      test('Mode 1 (Full Mask): replaces all detected entities with [REDACTED]', () => {
+        const text = 'Mail john.doe@example.com, PAN ABCDE1234F, Card 4532-0151-1283-0366.';
+        const res = Redactor.redact(text, { mode: 'full' });
+        assertEq(res.output, 'Mail [REDACTED], PAN [REDACTED], Card [REDACTED].');
+      });
+
+      test('Mode 2 (Partial Mask): retains minimal non-identifying context', () => {
+        const text = 'Mail john.doe@example.com, PAN ABCDE1234F, Aadhaar 2345 6789 0123, Card 4532-0151-1283-0366, Phone +91 98765 43210, IP 192.168.1.45';
+        const res = Redactor.redact(text, { mode: 'partial' });
+        assertTrue(res.output.includes('j***@example.com'), res.output);
+        assertTrue(res.output.includes('XXXXXX234F'), res.output);
+        assertTrue(res.output.includes('XXXX XXXX 0123'), res.output);
+        assertTrue(res.output.includes('XXXX-XXXX-XXXX-0366'), res.output);
+        assertTrue(res.output.includes('+91 XXXXX X3210'), res.output);
+        assertTrue(res.output.includes('192.168.XXX.XXX'), res.output);
+      });
+
+      test('Mode 3 (Consistent Pseudonymization): maps equivalent values to identical tokens', () => {
+        const text =
+          'A: john@acme.com, B: jane@acme.com, C: JOHN@acme.com | ' +
+          'Card1: 4532-0151-1283-0366, Card2: 4532 0151 1283 0366 | ' +
+          'Phone1: +91 98765 43210, Phone2: 9876543210 | ' +
+          'IP1: 2001:0db8::1, IP2: 2001:db8::1';
+        const res = Redactor.redact(text, { mode: 'pseudonym' });
+        assertEq(
+          res.output,
+          'A: EMAIL_01, B: EMAIL_02, C: EMAIL_01 | ' +
+          'Card1: CARD_01, Card2: CARD_01 | ' +
+          'Phone1: PHONE_01, Phone2: PHONE_01 | ' +
+          'IP1: IP_01, IP2: IP_01'
+        );
+      });
+
+      test('File Upload Helper: accepts .txt/.csv and generates <name>_sanitized.<ext>', () => {
+        assertEq(IOHelpers.isSupportedUploadFile('customers.csv'), true);
+        assertEq(IOHelpers.isSupportedUploadFile('NOTES.TXT'), true);
+        assertEq(IOHelpers.isSupportedUploadFile('report.pdf'), false);
+        assertEq(IOHelpers.buildSanitizedFilename('customers.csv'), {
+          filename: 'customers_sanitized.csv',
+          mimeType: 'text/csv;charset=utf-8'
+        });
+        assertEq(IOHelpers.buildSanitizedFilename('notes.txt'), {
+          filename: 'notes_sanitized.txt',
+          mimeType: 'text/plain;charset=utf-8'
+        });
+        assertEq(IOHelpers.buildSanitizedFilename('notes_sanitized.txt'), {
+          filename: 'notes_sanitized.txt',
+          mimeType: 'text/plain;charset=utf-8'
+        });
+        assertEq(IOHelpers.buildSanitizedFilename(null), {
+          filename: 'sanitized_output.txt',
+          mimeType: 'text/plain;charset=utf-8'
+        });
+      });
+
+      test('Prompt Log Markdown Export: formats numbered entries cleanly', () => {
+        const md = IOHelpers.formatPromptLogMarkdown(
+          [{ title: 'Initial Build', timestamp: 'Day 1', prompt: 'Build PII tool\nWith Luhn check', notes: 'Done' }],
+          new Date('2026-11-27T05:00:00.000Z')
+        );
+        assertTrue(md.includes('# Prompt Log — ClientShield Studio'), md);
+        assertTrue(md.includes('PromptWars x NIAT_Pune'), md);
+        assertTrue(md.includes('## Prompt 1: Initial Build'), md);
+        assertTrue(md.includes('> Build PII tool\n> With Luhn check'), md);
+        assertTrue(md.includes('**Notes:** Done'), md);
+      });
+
+      test('Theme Manager: defaults to Security Dark Mode, toggles cleanly, and exposes exact palettes', () => {
+        assertEq(ThemeManager.STORAGE_KEY, 'clientshield_studio_theme_v1');
+        assertEq(ThemeManager.normalizeTheme('unknown'), 'dark');
+        assertEq(ThemeManager.getPalette('dark').core[0].hex, '#0B1120');
+        assertEq(ThemeManager.getPalette('light').core[0].hex, '#F8FAFC');
+        assertEq(ThemeManager.getPalette('dark').pii.length, 6);
+        assertEq(ThemeManager.getPalette('light').pii.length, 6);
+        const prev = ThemeManager.getCurrentTheme();
+        const toggled = ThemeManager.toggleTheme();
+        assertTrue(toggled !== prev, 'Theme should toggle');
+        ThemeManager.applyTheme(prev);
+      });
+
+      summaryEl.className = 'summary ' + (failed === 0 ? 'ok' : 'err');
+      summaryEl.textContent = `${passed} passed, ${failed} failed`;
+      window.__TEST_SUMMARY__ = { passed, failed };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none';">
+  <title>ClientShield Studio — Client-Side PII Sanitization &amp; Redaction &bull; PromptWars x NIAT_Pune</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <button type="button" class="brand-button" id="btn-brand-home" title="Return to ClientShield Studio Overview">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">ClientShield Studio</span>
+            <span class="subtitle">Client-Side PII Sanitization &amp; Redaction &bull; PromptWars x NIAT_Pune</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <div class="privacy-badge" role="status" aria-live="polite" title="All processing runs strictly in your browser memory with CSP connect-src 'none'">
+          <span class="status-dot" aria-hidden="true"></span>
+          <svg class="shield-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>100% Client-Side &bull; Zero Data Sent to Server</span>
+        </div>
+
+        <button type="button" class="header-pill-btn" id="btn-how-it-helps" title="View 3-step workflow and privacy guarantee">
+          <span aria-hidden="true">&#8505;&#65039;</span>
+          <span>How It Helps</span>
+        </button>
+
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" aria-pressed="false" title="Switch between Security Dark Mode and Clean Privacy Light Mode">
+          <svg class="theme-icon" id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon hidden" id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-toggle-label">Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         Landing Overview Section (Shown First)
+         =================================================================== -->
+    <section id="landing-view" class="landing-view" aria-label="ClientShield Studio overview">
+      <div class="hero-card">
+        <div class="hero-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>ClientShield Studio &bull; Client-Side PII Sanitization &amp; Redaction &bull; PromptWars x NIAT_Pune</span>
+        </div>
+
+        <h1 class="hero-title">Sanitize Sensitive PII Instantly — Without Ever Leaving Your Browser</h1>
+
+        <p class="hero-description">
+          ClientShield Studio detects, validates, and redacts personally identifiable information from support tickets,
+          raw logs, and CSV exports right inside your browser memory. Zero backend servers, zero external APIs, and
+          zero risk of leaking sensitive customer data over the network.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-studio">
+            Start ClientShield Studio
+          </button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-start-sample">
+            Start With Sample Noisy Log
+          </button>
+        </div>
+
+        <div class="hero-pii-tags" aria-label="Supported PII entity categories">
+          <span class="type-badge token-EMAIL">Emails</span>
+          <span class="type-badge token-PHONE">Indian +91 &amp; Intl Phones</span>
+          <span class="type-badge token-IP">IPv4 &amp; IPv6</span>
+          <span class="type-badge token-PAN">Indian PAN</span>
+          <span class="type-badge token-AADHAAR">Indian Aadhaar</span>
+          <span class="type-badge token-CREDIT_CARD">Luhn Credit Cards</span>
+        </div>
+      </div>
+
+      <!-- 4 Feature / How-It-Helps Cards -->
+      <div class="benefits-grid" aria-label="How ClientShield Studio helps">
+        <article class="benefit-card">
+          <div class="benefit-icon icon-safe" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+          <h2>Zero-Server Privacy</h2>
+          <p>
+            Every regex check, Luhn verification, and file read runs 100% locally in JavaScript.
+            A strict Content Security Policy blocks all outbound connections so no data ever leaves your device.
+          </p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon icon-card" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <h2>Indian PAN/Aadhaar + Luhn Card Validation</h2>
+          <p>
+            Validates Indian PAN (<code>ABCDE1234F</code>), 12-digit Aadhaar (rejecting leading <code>0</code>/<code>1</code>),
+            and enforces the Luhn checksum on 13–19 digit cards so random 16-digit decoy IDs are ignored.
+          </p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon icon-accent" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+            </svg>
+          </div>
+          <h2>3 Live Redaction Modes</h2>
+          <p>
+            Switch instantaneously between <strong>Full Mask</strong> (<code>[REDACTED]</code>),
+            <strong>Partial Mask</strong> (<code>j***@domain.com</code>, <code>XXXX-XXXX-XXXX-0366</code>), and
+            <strong>Consistent Pseudonymization</strong> (<code>EMAIL_01</code>, <code>CARD_01</code>).
+          </p>
+        </article>
+
+        <article class="benefit-card">
+          <div class="benefit-icon icon-purple" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 18 15 15"></polyline>
+            </svg>
+          </div>
+          <h2>Side-by-Side Audit &amp; .txt / .csv Export</h2>
+          <p>
+            Compare raw text against color-coded sanitized output, verify non-overlapping spans in the audit table,
+            upload local <code>.txt</code>/<code>.csv</code> files, and download <code>&lt;name&gt;_sanitized</code> files locally.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ClientShield Studio Workspace (Hidden Until User Starts)
+         =================================================================== -->
+    <div id="studio-view" class="studio-view hidden">
+      <!-- Controls Bar: Redaction Mode + Detector Filters -->
+      <section class="controls-panel" aria-label="Redaction configuration">
+        <div class="control-block">
+          <div class="filter-header">
+            <span class="control-label" id="mode-label">Redaction Mode</span>
+            <button type="button" class="btn btn-ghost btn-compact" id="btn-back-overview">&larr; Overview</button>
+          </div>
+          <div class="mode-selector" role="radiogroup" aria-labelledby="mode-label">
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="full" checked>
+              <span class="mode-card">
+                <span class="mode-title">Full Mask</span>
+                <code class="mode-sample">[REDACTED]</code>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="partial">
+              <span class="mode-card">
+                <span class="mode-title">Partial Mask</span>
+                <code class="mode-sample">j***@domain.com</code>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="redaction-mode" value="pseudonym">
+              <span class="mode-card">
+                <span class="mode-title">Consistent Pseudonymization</span>
+                <code class="mode-sample">EMAIL_01 / CARD_01</code>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-block">
+          <div class="filter-header">
+            <span class="control-label">Active Detectors</span>
+            <span class="total-pill" id="total-count-pill">0 detections</span>
+          </div>
+          <div class="detector-filters" id="detector-filters">
+            <label class="filter-chip" data-type="EMAIL">
+              <input type="checkbox" value="EMAIL" checked>
+              <span class="chip-dot type-EMAIL"></span>
+              <span class="chip-name">Emails</span>
+              <span class="chip-count" id="count-EMAIL">0</span>
+            </label>
+            <label class="filter-chip" data-type="PHONE">
+              <input type="checkbox" value="PHONE" checked>
+              <span class="chip-dot type-PHONE"></span>
+              <span class="chip-name">Phone Numbers</span>
+              <span class="chip-count" id="count-PHONE">0</span>
+            </label>
+            <label class="filter-chip" data-type="IP">
+              <input type="checkbox" value="IP" checked>
+              <span class="chip-dot type-IP"></span>
+              <span class="chip-name">IPv4 &amp; IPv6</span>
+              <span class="chip-count" id="count-IP">0</span>
+            </label>
+            <label class="filter-chip" data-type="PAN">
+              <input type="checkbox" value="PAN" checked>
+              <span class="chip-dot type-PAN"></span>
+              <span class="chip-name">Indian PAN</span>
+              <span class="chip-count" id="count-PAN">0</span>
+            </label>
+            <label class="filter-chip" data-type="AADHAAR">
+              <input type="checkbox" value="AADHAAR" checked>
+              <span class="chip-dot type-AADHAAR"></span>
+              <span class="chip-name">Indian Aadhaar</span>
+              <span class="chip-count" id="count-AADHAAR">0</span>
+            </label>
+            <label class="filter-chip" data-type="CREDIT_CARD">
+              <input type="checkbox" value="CREDIT_CARD" checked>
+              <span class="chip-dot type-CREDIT_CARD"></span>
+              <span class="chip-name">Credit Cards (Luhn)</span>
+              <span class="chip-count" id="count-CREDIT_CARD">0</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Editor Grid -->
+      <main class="workspace-grid">
+        <!-- Input Pane -->
+        <section class="pane" aria-label="Raw input text">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h2>Input Text</h2>
+              <span class="meta-text" id="input-stats">0 chars</span>
+              <span class="file-badge hidden" id="file-badge" title="Currently loaded local file"></span>
+            </div>
+            <div class="pane-actions">
+              <label class="btn btn-secondary file-upload-btn" for="file-upload">
+                Upload .txt / .csv
+                <input type="file" id="file-upload" class="sr-only" accept=".txt,.csv,text/plain,text/csv">
+              </label>
+              <button type="button" class="btn btn-secondary" id="btn-sample">Load Sample Data</button>
+              <button type="button" class="btn btn-ghost" id="btn-clear">Clear</button>
+            </div>
+          </div>
+          <div id="upload-status" class="upload-status hidden" role="status" aria-live="polite"></div>
+          <textarea
+            id="input-text"
+            class="code-area"
+            spellcheck="false"
+            placeholder="Paste or type text, or upload a local .txt / .csv file containing emails, phone numbers, IPv4/IPv6 addresses, Indian PAN, Aadhaar, or credit card numbers..."
+            aria-label="Input text to sanitize"
+          ></textarea>
+        </section>
+
+        <!-- Output Pane -->
+        <section class="pane" aria-label="Sanitized output text">
+          <div class="pane-header">
+            <div class="pane-title-group">
+              <h2>Sanitized Output</h2>
+              <div class="view-toggle" role="tablist" aria-label="Output view mode">
+                <button type="button" class="tab-btn active" id="tab-highlighted" role="tab" aria-selected="true">Highlighted</button>
+                <button type="button" class="tab-btn" id="tab-plain" role="tab" aria-selected="false">Plain Text</button>
+              </div>
+            </div>
+            <div class="pane-actions">
+              <button type="button" class="btn btn-primary" id="btn-copy">Copy Output</button>
+              <button type="button" class="btn btn-secondary" id="btn-download">Download Output</button>
+            </div>
+          </div>
+
+          <div id="output-highlighted" class="output-highlighted diff-box" aria-live="polite" tabindex="0"></div>
+          <textarea
+            id="output-plain"
+            class="code-area hidden"
+            readonly
+            spellcheck="false"
+            aria-label="Plain sanitized output"
+          ></textarea>
+        </section>
+      </main>
+
+      <!-- Luhn Rejection Notice (shown when random 13-19 digit numbers fail Luhn check) -->
+      <div id="luhn-notice" class="luhn-notice hidden" role="note"></div>
+
+      <!-- Detection Audit Table -->
+      <section class="audit-panel" aria-label="Detected entities breakdown">
+        <div class="audit-header">
+          <div>
+            <h2>Detection &amp; Redaction Audit</h2>
+            <p class="meta-text" id="audit-subtitle">Exact non-overlapping spans detected locally in browser memory</p>
+          </div>
+          <div class="pane-actions">
+            <span class="meta-text" id="unique-count">0 unique entities</span>
+            <button type="button" class="btn btn-secondary" id="btn-export-prompt-log" title="Download hackathon prompt log as Markdown">Export prompt-log.md</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Original Value</th>
+                <th>Redacted Output</th>
+                <th>Pseudonym Key</th>
+                <th>Span</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody">
+              <tr class="empty-row">
+                <td colspan="6">Enter text above or click <strong>Load Sample Data</strong> to test detection and live redaction modes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Quick-Start & How-It-Helps Popup Modal
+       ===================================================================== -->
+  <div id="quickstart-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-title">ClientShield Studio — Quick-Start &amp; Privacy Guarantee</h2>
+          <p class="meta-text">How ClientShield Studio protects your data in 3 steps &bull; PromptWars x NIAT_Pune</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-privacy-callout">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>100% Client-Side Guarantee:</strong> All detection, Luhn card checks, redaction, and file I/O
+            run exclusively in your browser memory with zero backend server and CSP <code>connect-src 'none'</code>.
+          </div>
+        </div>
+
+        <ol class="workflow-steps">
+          <li class="workflow-step">
+            <span class="step-num">1</span>
+            <div>
+              <h3>Paste Text or Upload Local .txt / .csv</h3>
+              <p>Type or paste logs directly, or load a local file with <code>FileReader</code>—nothing is ever uploaded to a server.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-num">2</span>
+            <div>
+              <h3>Validate PII &amp; Choose Redaction Mode</h3>
+              <p>Toggle detectors (Emails, Indian/Intl Phones, IPv4/IPv6, PAN, Aadhaar, Luhn Credit Cards) and switch live between Full Mask, Partial Mask, or Consistent Pseudonymization.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-num">3</span>
+            <div>
+              <h3>Inspect Side-by-Side Audit &amp; Export</h3>
+              <p>Review color-coded highlights, confirm non-Luhn decoy rejection in the audit table, then copy or download <code>&lt;name&gt;_sanitized.&lt;ext&gt;</code> locally.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-modal-sample">Load Sample &amp; Begin</button>
+        <button type="button" class="btn btn-secondary" id="btn-modal-blank">Start With Blank Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic defer scripts ensure seamless execution via both file:// and HTTP -->
+  <script defer src="js/validators.js"></script>
+  <script defer src="js/detector.js"></script>
+  <script defer src="js/redactor.js"></script>
+  <script defer src="js/io-helpers.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
