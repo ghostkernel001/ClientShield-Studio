@@ -152,10 +152,10 @@
         ]);
       });
 
-      test('Mode 1 (Full Mask): replaces all detected entities with [REDACTED]', () => {
+      test('Mode 1 (Full Mask): replaces all detected entities with typed [REDACTED_<TYPE>] tags', () => {
         const text = 'Mail john.doe@example.com, PAN ABCDE1234F, Card 4532-0151-1283-0366.';
         const res = Redactor.redact(text, { mode: 'full' });
-        assertEq(res.output, 'Mail [REDACTED], PAN [REDACTED], Card [REDACTED].');
+        assertEq(res.output, 'Mail [REDACTED_EMAIL], PAN [REDACTED_PAN], Card [REDACTED_CARD].');
       });
 
       test('Mode 2 (Partial Mask): retains minimal non-identifying context', () => {

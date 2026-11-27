@@ -20,6 +20,15 @@
     PSEUDONYM: 'pseudonym'
   };
 
+  const FULL_MASK_LABEL = {
+    EMAIL: '[REDACTED_EMAIL]',
+    PHONE: '[REDACTED_PHONE]',
+    IP: '[REDACTED_IP]',
+    PAN: '[REDACTED_PAN]',
+    AADHAAR: '[REDACTED_AADHAAR]',
+    CREDIT_CARD: '[REDACTED_CARD]'
+  };
+
   const PSEUDONYM_PREFIX = {
     EMAIL: 'EMAIL',
     PHONE: 'PHONE',
@@ -188,7 +197,7 @@
 
       let replacement;
       if (mode === MODES.FULL) {
-        replacement = '[REDACTED]';
+        replacement = FULL_MASK_LABEL[match.type] || '[REDACTED]';
       } else if (mode === MODES.PARTIAL) {
         replacement = partialMaskEntity(match);
       } else if (mode === MODES.PSEUDONYM) {

@@ -141,13 +141,19 @@ const MULTI_ENTITY_TEXT =
   '(repeat: 4532 0151 1283 0366), PAN ABCDE1234F, Aadhaar 2345 6789 0123, ' +
   'phone +91 98765 43210 / 9876543210, IP 192.168.1.45 and 2001:0db8::1 / 2001:db8::1.';
 
-test('Mode 1: Full Mask replaces every entity with [REDACTED]', () => {
+test('Mode 1: Full Mask replaces every entity with typed [REDACTED_<TYPE>] tags', () => {
   const res = Redactor.redact(MULTI_ENTITY_TEXT, { mode: 'full' });
   assert.strictEqual(res.matches.length, 11);
   assert.strictEqual(res.output.includes('john.doe@example.com'), false);
   assert.strictEqual(res.output.includes('4532'), false);
   assert.strictEqual(res.output.includes('ABCDE1234F'), false);
-  assert.strictEqual((res.output.match(/\[REDACTED\]/g) || []).length, 11);
+  assert.strictEqual((res.output.match(/\[REDACTED_[A-Z]+\]/g) || []).length, 11);
+  assert.ok(res.output.includes('[REDACTED_EMAIL]'));
+  assert.ok(res.output.includes('[REDACTED_CARD]'));
+  assert.ok(res.output.includes('[REDACTED_PAN]'));
+  assert.ok(res.output.includes('[REDACTED_AADHAAR]'));
+  assert.ok(res.output.includes('[REDACTED_PHONE]'));
+  assert.ok(res.output.includes('[REDACTED_IP]'));
 });
 
 test('Mode 2: Partial Mask retains minimal context per entity type', () => {

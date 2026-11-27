@@ -11,63 +11,48 @@
   const { Redactor, Detector, IOHelpers, ThemeManager } = window.PIISanitizer;
 
   const SAMPLE_TEXT = [
-    'Customer Onboarding Ticket #4821',
-    '--------------------------------',
-    'Primary Contact: john.doe@example.com (backup: JOHN.DOE@example.com, priya.sharma@acme.co.in)',
-    'Indian Mobile: +91 98765 43210 | Alternate: 9876543210 | US Office: +1 (415) 555-2671 | UK: +44 20 7946 0958',
-    'KYC Details: PAN ABCDE1234F (verified twice: ABCDE1234F) | Aadhaar: 2345 6789 0123 and 2345-6789-0123',
-    'Invalid Aadhaar (should NOT match): 0123 4567 8901 and 1234-5678-9012',
-    'Payment Card (Luhn valid): 4532-0151-1283-0366 (same card: 4532 0151 1283 0366)',
-    'Order Ref ID (16-digit non-Luhn decoy, should NOT match): 1234 5678 9012 3456, 1234-5678-9012-3456, and 9999888877776666',
-    'Client IPs: 192.168.1.45, 2001:0db8:85a3::8a2e:0370:7334, and IPv4-mapped ::ffff:192.0.2.128',
-    'Overlap Test: email containing PAN-like local part ABCDE1234F@company.org'
+    '[2026-11-27 11:15:42] TICKET #98412 - Customer Escalation Log',
+    'Customer Name: Aarav Kulkarni | Primary Email: aarav.kulkarni@example.com',
+    'Backup Contact: aarav.kulkarni@example.com | Phone: +91 98765-43210 (Alt: 9123456789 )',
+    'KYC Verification -> PAN: ABCDE1234F | Aadhaar: 4589 2310 7845',
+    'Login Trace: Source IPv4 192.168.14.88 , Gateway IPv6 2001:0db8:85a3:0000:0000:8a2e:0370:7334',
+    'Billing Card (Valid Luhn): 4532 0151 1283 0366',
+    'Second Card (Valid Luhn): 5425-2334-3010-9903',
+    'Order Reference ID (16-digit Non-Luhn Decoy - MUST NOT REDACT): 1234 5678 9012 3456',
+    'Repeat PAN Check: ABCDE1234F verified again on secondary log.'
   ].join('\n');
 
-  const PROMPT_LOG_ENTRIES = [
-    {
-      title: 'Step 1 — Client-Side Detection Engine & Three Redaction Modes',
-      timestamp: 'Hackathon Step 1',
-      prompt:
-        'Build a 100% client-side, browser-based PII Sanitization & Redaction web tool (HTML, CSS, JavaScript — zero backend and zero external network requests) with Emails, Indian/Intl Phones, IPv4/IPv6, Indian PAN, Indian Aadhaar (avoiding leading 0/1), Luhn-validated Credit Cards, overlapping match resolution, and Full/Partial/Consistent Pseudonymization modes.',
-      notes: 'Implemented validators.js, detector.js, redactor.js, and client-side test suites.'
-    },
-    {
-      title: 'Step 2 — Local .txt/.csv File Upload, Sanitized Download & Prompt Log Export',
-      timestamp: 'Hackathon Step 2',
-      prompt:
-        'Add .txt and .csv local file upload via FileReader remembering the filename (<name>_sanitized.<ext>), Download Output via Blob + URL.createObjectURL, and prompt-log.md Markdown export.',
-      notes: 'Implemented io-helpers.js and reactive file upload/download workflows.'
-    },
-    {
-      title: 'Step 3 — Dual Color Palette System & Dark / Light Mode Toggle',
-      timestamp: 'Hackathon Step 3',
-      prompt:
-        'Apply Security Dark Mode (#0B1120 default) and Clean Privacy Light Mode (#F8FAFC) CSS custom properties, semantic PII category colors, and a persisted Dark / Light mode toggle button in the top header.',
-      notes: 'Implemented theme.js and dual CSS custom property system.'
-    },
-    {
-      title: 'Step 4 — Landing Overview & Quick-Start Popup Modal',
-      timestamp: 'Hackathon Step 4',
-      prompt:
-        'Open with a clean Landing Overview section (hero + 4 how-it-helps cards + Start ClientShield Studio / Start With Sample Noisy Log buttons) and a Quick-Start modal summarizing the 3-step workflow and privacy guarantee, plus a "How It Helps" button in the top bar.',
-      notes: 'Added landing hero, 4 benefit cards, accessible Quick-Start modal, and seamless studio transitions.'
-    },
-    {
-      title: 'Step 5 — ClientShield Studio Branding',
-      timestamp: 'Hackathon Step 5',
-      prompt:
-        'Rename the application across all headings, titles, modal copy, and localStorage keys to "ClientShield Studio" (with tagline "Client-Side PII Sanitization & Redaction • PromptWars x NIAT_Pune").',
-      notes: 'Updated branding, tagline, modal copy, Markdown export header, and clientshield_studio_theme_v1 storage key.'
-    }
-  ];
+  const PROMPT_LOG_STORAGE_KEY = 'clientshield_studio_prompt_log_v1';
+
+  const DEFAULT_PROMPT_LOG_MD = [
+    '# PromptWars x NIAT_Pune — Prompt Log',
+    '',
+    '## Prompt 1 — Core PII Detection, Luhn Validation & Redaction Modes',
+    'Build a 100% client-side, browser-based PII Sanitization & Redaction web tool using HTML, CSS, and JavaScript with zero external server requests. Detect emails, phone numbers, IPv4/IPv6 addresses, Indian PAN, Indian Aadhaar, and Luhn-validated credit card numbers (ignoring non-Luhn 16-digit decoys). Support Full Mask, Partial Mask, and Consistent Pseudonymization.',
+    '',
+    '## Prompt 2 — Side-by-Side Diff View, Audit Table & .txt/.csv I/O',
+    'Add local .txt/.csv upload via FileReader remembering the filename (<name>_sanitized.<ext>), Download Output via Blob + URL.createObjectURL, side-by-side Highlighted PII Detections and Sanitized Live Preview, Detection & Redaction Audit Table, and downloadable prompt-log.md deliverable.',
+    '',
+    '## Prompt 3 — Dual Theme System & Landing Overview',
+    'Apply Security Dark Mode (#0B1120 default) and Clean Privacy Light Mode (#F8FAFC) CSS variables with localStorage persistence, Landing Overview with 4 benefit cards, Quick-Start popup modal, and ClientShield Studio branding.',
+    '',
+    '## Prompt 4 — Digit-Boundary Lookarounds & Diff Pill Spacing',
+    'Add digit-boundary lookarounds ((?<![0-9][ -]?) and (?![ -]?[0-9])) to Aadhaar and Phone regexes so 12-digit slices inside 16-digit non-Luhn decoys (e.g., 1234 5678 9012 3456) are never falsely flagged, and increase .diff-box line-height (2.05) with inline-block .pii-tag/.redacted-pill badges.'
+  ].join('\n');
 
   const TYPE_LABELS = {
-    EMAIL: 'Email',
-    PHONE: 'Phone',
+    EMAIL: 'EMAIL',
+    PHONE: 'PHONE',
     IP: 'IP',
     PAN: 'PAN',
-    AADHAAR: 'Aadhaar',
-    CREDIT_CARD: 'Credit Card'
+    AADHAAR: 'AADHAAR',
+    CREDIT_CARD: 'CARD'
+  };
+
+  const MODE_DISPLAY = {
+    full: 'Mode: Full Mask',
+    partial: 'Mode: Partial Mask',
+    pseudonym: 'Mode: Pseudonymize'
   };
 
   // Landing & Modal DOM references
@@ -89,13 +74,16 @@
   const fileUploadEl = document.getElementById('file-upload');
   const fileBadgeEl = document.getElementById('file-badge');
   const uploadStatusEl = document.getElementById('upload-status');
+  const originalHighlightedEl = document.getElementById('original-highlighted');
   const outputHighlightedEl = document.getElementById('output-highlighted');
   const outputPlainEl = document.getElementById('output-plain');
+  const activeModeBadgeEl = document.getElementById('active-mode-badge');
   const btnSample = document.getElementById('btn-sample');
   const btnClear = document.getElementById('btn-clear');
   const btnCopy = document.getElementById('btn-copy');
   const btnDownload = document.getElementById('btn-download');
   const btnExportPromptLog = document.getElementById('btn-export-prompt-log');
+  const promptLogEditorEl = document.getElementById('prompt-log-editor');
   const tabHighlighted = document.getElementById('tab-highlighted');
   const tabPlain = document.getElementById('tab-plain');
   const totalCountPill = document.getElementById('total-count-pill');
@@ -164,7 +152,7 @@
   }
 
   // =========================================================================
-  // Sanitization & Rendering
+  // Sanitization & Side-by-Side Diff Rendering
   // =========================================================================
 
   function getEnabledTypes() {
@@ -204,9 +192,46 @@
   }
 
   /**
-   * Render sanitized output with color-coded spans using safe DOM nodes (no innerHTML XSS).
+   * Render original text with color-coded PII highlight pills (left diff pane).
    */
-  function renderHighlightedOutput(rawText, matches) {
+  function renderOriginalHighlighted(rawText, matches) {
+    originalHighlightedEl.textContent = '';
+
+    if (!rawText) {
+      const placeholder = document.createElement('span');
+      placeholder.className = 'output-placeholder';
+      placeholder.textContent = 'Detected PII spans in your original text will be highlighted here...';
+      originalHighlightedEl.appendChild(placeholder);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      if (m.start > cursor) {
+        fragment.appendChild(document.createTextNode(rawText.slice(cursor, m.start)));
+      }
+      const span = document.createElement('span');
+      span.className = `pii-tag token-${m.type}`;
+      span.textContent = m.value;
+      span.title = `${TYPE_LABELS[m.type] || m.type} (${m.subtype}) • Span [${m.start}, ${m.end})`;
+      fragment.appendChild(span);
+      cursor = m.end;
+    }
+
+    if (cursor < rawText.length) {
+      fragment.appendChild(document.createTextNode(rawText.slice(cursor)));
+    }
+
+    originalHighlightedEl.appendChild(fragment);
+  }
+
+  /**
+   * Render sanitized output with crisp redacted pill badges (right diff pane).
+   */
+  function renderSanitizedHighlighted(rawText, matches) {
     outputHighlightedEl.textContent = '';
 
     if (!rawText) {
@@ -226,7 +251,7 @@
         fragment.appendChild(document.createTextNode(rawText.slice(cursor, m.start)));
       }
       const span = document.createElement('span');
-      span.className = `redacted-token redacted-pill pii-tag token-${m.type}`;
+      span.className = 'redacted-token redacted-pill';
       span.textContent = m.replacement;
       span.title = `${TYPE_LABELS[m.type] || m.type} (${m.subtype}) • Pseudonym: ${m.pseudonym}`;
       fragment.appendChild(span);
@@ -270,9 +295,8 @@
       const tdType = document.createElement('td');
       const badge = document.createElement('span');
       badge.className = `type-badge token-${m.type}`;
-      badge.textContent = m.subtype && m.subtype !== TYPE_LABELS[m.type]
-        ? `${TYPE_LABELS[m.type]} · ${m.subtype}`
-        : TYPE_LABELS[m.type];
+      badge.textContent = TYPE_LABELS[m.type] || m.type;
+      badge.title = m.subtype || m.type;
       tdType.appendChild(badge);
 
       const tdOrig = document.createElement('td');
@@ -336,6 +360,7 @@
     const enabledTypes = getEnabledTypes();
 
     inputStatsEl.textContent = `${rawText.length.toLocaleString()} chars`;
+    activeModeBadgeEl.textContent = MODE_DISPLAY[activeMode] || 'Mode: Full Mask';
 
     const result = Redactor.redact(rawText, {
       mode: activeMode,
@@ -344,7 +369,8 @@
 
     lastOutput = result.output;
     outputPlainEl.value = result.output;
-    renderHighlightedOutput(rawText, result.matches);
+    renderOriginalHighlighted(rawText, result.matches);
+    renderSanitizedHighlighted(rawText, result.matches);
     renderAuditTable(result.matches);
     renderLuhnNotice(result.rejectedCards);
 
@@ -373,9 +399,10 @@
     outputPlainEl.classList.toggle('hidden', isHighlighted);
   }
 
-  /**
-   * Read a local .txt or .csv file via FileReader and populate Input Text.
-   */
+  // =========================================================================
+  // File Upload, Download & Editable Prompt Log Deliverable
+  // =========================================================================
+
   function handleFileUpload(event) {
     const file = event.target.files && event.target.files[0];
     event.target.value = '';
@@ -401,10 +428,6 @@
     reader.readAsText(file, 'UTF-8');
   }
 
-  /**
-   * Export the current sanitized output text respecting active redaction mode,
-   * active view, and uploaded filename.
-   */
   function handleDownloadOutput() {
     const currentText = activeView === 'plain' ? outputPlainEl.value : lastOutput;
     if (!currentText) {
@@ -417,10 +440,28 @@
     flashButtonLabel(btnDownload, 'Downloaded!');
   }
 
+  function loadPromptLogText() {
+    try {
+      const saved = window.localStorage.getItem(PROMPT_LOG_STORAGE_KEY);
+      if (saved && saved.trim().length > 0) return saved;
+    } catch {
+      // Ignore storage restrictions
+    }
+    return DEFAULT_PROMPT_LOG_MD;
+  }
+
+  function savePromptLogText(value) {
+    try {
+      window.localStorage.setItem(PROMPT_LOG_STORAGE_KEY, value);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
   function handleExportPromptLog() {
-    const markdown = IOHelpers.formatPromptLogMarkdown(PROMPT_LOG_ENTRIES, new Date());
+    const markdown = promptLogEditorEl.value.trim() || DEFAULT_PROMPT_LOG_MD;
     IOHelpers.triggerBlobDownload(markdown, 'prompt-log.md', 'text/markdown;charset=utf-8');
-    flashButtonLabel(btnExportPromptLog, 'Exported!');
+    flashButtonLabel(btnExportPromptLog, 'Downloaded!');
   }
 
   function flashButtonLabel(buttonEl, tempLabel) {
@@ -538,8 +579,10 @@
 
   btnDownload.addEventListener('click', handleDownloadOutput);
   btnExportPromptLog.addEventListener('click', handleExportPromptLog);
+  promptLogEditorEl.addEventListener('input', () => savePromptLogText(promptLogEditorEl.value));
 
   // Initial render (opens on Landing Overview)
+  promptLogEditorEl.value = loadPromptLogText();
   syncThemeUI(ThemeManager.getCurrentTheme());
   runSanitization();
 })();

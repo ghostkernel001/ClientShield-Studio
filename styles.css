@@ -490,10 +490,51 @@ body {
 }
 
 /* Workspace Grid */
-.workspace-grid {
+.workspace-grid,
+.bottom-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+}
+
+.input-editor-pane {
+  min-height: 160px;
+}
+
+.input-compact {
+  min-height: 110px;
+  max-height: 240px;
+}
+
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-ring);
+  white-space: nowrap;
+}
+
+.audit-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.prompt-deliverable-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.prompt-log-textarea {
+  min-height: 320px;
+  max-height: 320px;
+  resize: vertical;
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
 
 .pane {
@@ -678,6 +719,12 @@ body {
   cursor: default;
 }
 
+.redacted-pill {
+  background: var(--privacy-bg);
+  color: var(--safe);
+  border-color: var(--privacy-border);
+}
+
 .token-EMAIL {
   background: var(--type-email-bg);
   color: var(--type-email-fg);
@@ -830,7 +877,8 @@ body {
 
 /* Responsive */
 @media (max-width: 900px) {
-  .workspace-grid {
+  .workspace-grid,
+  .bottom-grid {
     grid-template-columns: 1fr;
   }
 

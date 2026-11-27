@@ -180,7 +180,7 @@
               <input type="radio" name="redaction-mode" value="full" checked>
               <span class="mode-card">
                 <span class="mode-title">Full Mask</span>
-                <code class="mode-sample">[REDACTED]</code>
+                <code class="mode-sample">[REDACTED_EMAIL] / [REDACTED_CARD]</code>
               </span>
             </label>
             <label class="mode-option">
@@ -246,44 +246,56 @@
         </div>
       </section>
 
-      <!-- Main Editor Grid -->
+      <!-- Raw Input Editor Bar -->
+      <section class="pane input-editor-pane" aria-label="Raw input text editor">
+        <div class="pane-header">
+          <div class="pane-title-group">
+            <h2>Input Text</h2>
+            <span class="meta-text" id="input-stats">0 chars</span>
+            <span class="file-badge hidden" id="file-badge" title="Currently loaded local file"></span>
+          </div>
+          <div class="pane-actions">
+            <label class="btn btn-secondary file-upload-btn" for="file-upload">
+              Upload .txt / .csv
+              <input type="file" id="file-upload" class="sr-only" accept=".txt,.csv,text/plain,text/csv">
+            </label>
+            <button type="button" class="btn btn-secondary" id="btn-sample">Load Sample Data</button>
+            <button type="button" class="btn btn-ghost" id="btn-clear">Clear</button>
+          </div>
+        </div>
+        <div id="upload-status" class="upload-status hidden" role="status" aria-live="polite"></div>
+        <textarea
+          id="input-text"
+          class="code-area input-compact"
+          spellcheck="false"
+          placeholder="Paste or type text, or upload a local .txt / .csv file containing emails, phone numbers, IPv4/IPv6 addresses, Indian PAN, Aadhaar, or credit card numbers..."
+          aria-label="Input text to sanitize"
+        ></textarea>
+      </section>
+
+      <!-- Side-by-Side Diff Preview Grid -->
       <main class="workspace-grid">
-        <!-- Input Pane -->
-        <section class="pane" aria-label="Raw input text">
+        <!-- Left Diff Pane: Original Text with Highlighted PII Detections -->
+        <section class="pane" aria-label="Original text with highlighted PII detections">
           <div class="pane-header">
             <div class="pane-title-group">
-              <h2>Input Text</h2>
-              <span class="meta-text" id="input-stats">0 chars</span>
-              <span class="file-badge hidden" id="file-badge" title="Currently loaded local file"></span>
+              <h2>Original Text &mdash; Highlighted PII Detections</h2>
             </div>
-            <div class="pane-actions">
-              <label class="btn btn-secondary file-upload-btn" for="file-upload">
-                Upload .txt / .csv
-                <input type="file" id="file-upload" class="sr-only" accept=".txt,.csv,text/plain,text/csv">
-              </label>
-              <button type="button" class="btn btn-secondary" id="btn-sample">Load Sample Data</button>
-              <button type="button" class="btn btn-ghost" id="btn-clear">Clear</button>
-            </div>
+            <span class="meta-text">Color-coded spans</span>
           </div>
-          <div id="upload-status" class="upload-status hidden" role="status" aria-live="polite"></div>
-          <textarea
-            id="input-text"
-            class="code-area"
-            spellcheck="false"
-            placeholder="Paste or type text, or upload a local .txt / .csv file containing emails, phone numbers, IPv4/IPv6 addresses, Indian PAN, Aadhaar, or credit card numbers..."
-            aria-label="Input text to sanitize"
-          ></textarea>
+          <div id="original-highlighted" class="output-highlighted diff-box" aria-live="polite" tabindex="0"></div>
         </section>
 
-        <!-- Output Pane -->
-        <section class="pane" aria-label="Sanitized output text">
+        <!-- Right Diff Pane: Sanitized Output Live Preview -->
+        <section class="pane" aria-label="Sanitized output live preview">
           <div class="pane-header">
             <div class="pane-title-group">
-              <h2>Sanitized Output</h2>
+              <h2>Sanitized Output &mdash; Live Preview</h2>
               <div class="view-toggle" role="tablist" aria-label="Output view mode">
                 <button type="button" class="tab-btn active" id="tab-highlighted" role="tab" aria-selected="true">Highlighted</button>
                 <button type="button" class="tab-btn" id="tab-plain" role="tab" aria-selected="false">Plain Text</button>
               </div>
+              <span class="mode-badge" id="active-mode-badge">Mode: Full Mask</span>
             </div>
             <div class="pane-actions">
               <button type="button" class="btn btn-primary" id="btn-copy">Copy Output</button>
@@ -305,38 +317,54 @@
       <!-- Luhn Rejection Notice (shown when random 13-19 digit numbers fail Luhn check) -->
       <div id="luhn-notice" class="luhn-notice hidden" role="note"></div>
 
-      <!-- Detection Audit Table -->
-      <section class="audit-panel" aria-label="Detected entities breakdown">
-        <div class="audit-header">
-          <div>
-            <h2>Detection &amp; Redaction Audit</h2>
-            <p class="meta-text" id="audit-subtitle">Exact non-overlapping spans detected locally in browser memory</p>
-          </div>
-          <div class="pane-actions">
+      <!-- Bottom 2-Column Deliverables Grid: Audit Table + Hackathon Prompt Log -->
+      <section class="bottom-grid" aria-label="Audit table and hackathon prompt log">
+        <!-- Left: Detection & Redaction Audit Table -->
+        <section class="audit-panel" aria-label="Detected entities breakdown">
+          <div class="audit-header">
+            <div>
+              <h2>Detection &amp; Redaction Audit Table</h2>
+              <p class="meta-text" id="audit-subtitle">Exact non-overlapping spans detected locally in browser memory</p>
+            </div>
             <span class="meta-text" id="unique-count">0 unique entities</span>
-            <button type="button" class="btn btn-secondary" id="btn-export-prompt-log" title="Download hackathon prompt log as Markdown">Export prompt-log.md</button>
           </div>
-        </div>
 
-        <div class="table-wrap">
-          <table class="audit-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Type</th>
-                <th>Original Value</th>
-                <th>Redacted Output</th>
-                <th>Pseudonym Key</th>
-                <th>Span</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody">
-              <tr class="empty-row">
-                <td colspan="6">Enter text above or click <strong>Load Sample Data</strong> to test detection and live redaction modes.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <div class="table-wrap audit-scroll">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Type</th>
+                  <th>Original Value</th>
+                  <th>Redacted Output</th>
+                  <th>Pseudonym</th>
+                  <th>Span</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody">
+                <tr class="empty-row">
+                  <td colspan="6">Enter text above or click <strong>Load Sample Data</strong> to test detection and live redaction modes.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Right: Hackathon Prompt Log (Deliverable) -->
+        <section class="audit-panel prompt-deliverable-panel" aria-label="Hackathon prompt log deliverable">
+          <div class="audit-header">
+            <h2>Hackathon Prompt Log (Deliverable)</h2>
+            <button type="button" class="btn btn-secondary" id="btn-export-prompt-log" title="Download hackathon prompt log as Markdown">
+              &darr; Download prompt-log.md
+            </button>
+          </div>
+          <textarea
+            id="prompt-log-editor"
+            class="code-area prompt-log-textarea"
+            spellcheck="false"
+            aria-label="Editable Hackathon Prompt Log Markdown"
+          ></textarea>
+        </section>
       </section>
     </div>
   </div>
